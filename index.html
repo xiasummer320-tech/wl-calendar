@@ -164,6 +164,16 @@ button{font-family:inherit;cursor:pointer;background:none;border:none;color:inhe
 .tk.rep .box{border-radius:50%}
 .wnum{align-self:stretch;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-size:11px;color:#b9beba;font-variant-numeric:tabular-nums}
 .day.selected{outline:2px solid var(--accent);outline-offset:1px}
+/* 今天：边框呼吸光 */
+@keyframes nowGlow{
+  0%,100%{box-shadow:0 0 0 1.5px rgba(15,118,110,.50),0 0 12px rgba(15,118,110,.22),0 0 26px rgba(15,118,110,.10)}
+  50%{box-shadow:0 0 0 1.5px rgba(15,118,110,.95),0 0 0 4px rgba(15,118,110,.16),0 0 24px rgba(15,118,110,.50),0 0 40px rgba(15,118,110,.26)}
+}
+.day.now{border-color:var(--accent,#0f766e);background:color-mix(in srgb, var(--accent,#0f766e) 5%, var(--card));animation:nowGlow 3.4s ease-in-out infinite}
+.day.now .dn{color:var(--accent,#0f766e);font-weight:700}
+@media (prefers-reduced-motion:reduce){
+  .day.now{animation:none;box-shadow:0 0 0 1px rgba(15,118,110,.6),0 0 14px rgba(15,118,110,.24)}
+}
 @media(max-width:680px){
   .day{min-height:70px;padding:5px}
   .day .tasks{flex-direction:row;flex-wrap:wrap;gap:3px;margin-top:2px}
@@ -289,6 +299,8 @@ body.zooming{cursor:ns-resize;user-select:none}
 .mcell.mk{background:var(--makeup-soft);color:var(--makeup)}
 .mcell.sun{color:var(--holiday)}
 .mcell.mn{font-weight:600}
+/* 年视图：今天高亮（放最后，优先级高于节假日配色） */
+.mcell.now{background:var(--accent,#0f766e)!important;color:#fff!important;font-weight:700;box-shadow:0 0 0 2px rgba(15,118,110,.25),0 0 10px rgba(15,118,110,.55)}
 
 /* ===== Detail panel ===== */
 .overlay{position:fixed;inset:0;background:rgba(20,24,28,.42);opacity:0;visibility:hidden;transition:.2s;z-index:30}
@@ -1558,6 +1570,7 @@ function renderMonth(){
         else if(hol.kind==="mk") cls+=" makeup";
       }
       if(dateKey(dt)===selKey) cls+=" selected";
+      if(dateKey(dt)===todayKeyOfYear()) cls+=" now";
       const tag = hol ? '<span class="tag">'+(hol.kind==="stat"?"休":hol.kind==="span"?"休":"班")+'</span>' : "";
       const lunarHtml = jq ? '<div class="lunar jq">'+jq+'</div>'
                            : (lunarTxt?'<div class="lunar">'+lunarTxt+'</div>':'<div class="lunar"></div>');
@@ -1602,6 +1615,8 @@ function bindDays(grid){
 /* ============ 渲染：年视图 ============ */
 function renderYear(){
   const yv=document.getElementById("yearView");
+  const nw=new Date();
+  const nowY=nw.getFullYear(), nowM=nw.getMonth()+1, nowD=nw.getDate();
   let html="";
   const mn=["一月","二月","三月","四月","五月","六月","七月","八月","九月","十月","十一月","十二月"];
   for(let m=1;m<=12;m++){
@@ -1626,6 +1641,7 @@ function renderYear(){
         const done=arr.every(t=>t.done);
         cls += done ? " doneall" : " has";
       }
+      if(curY===nowY && m===nowM && d===nowD) cls+=" now";
       cells+='<div class="'+cls+'">'+d+'</div>';
     }
     html+='<div class="mcard" data-m="'+m+'"><h3>'+mn[m-1]+'<span class="days">'+days+'天</span></h3><div class="mini">'+cells+'</div></div>';
